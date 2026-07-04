@@ -1,7 +1,3 @@
-// ========================================================
-// فایل: server.js - سرور پیشرفته جستجو در ۱۰ سایت
-// ========================================================
-
 const express = require('express');
 const cors = require('cors');
 const axios = require('axios');
@@ -11,20 +7,13 @@ const app = express();
 app.use(cors());
 app.use(express.json({ limit: '50mb' }));
 
-// ========================================================
-// پیکربندی
-// ========================================================
 const CONFIG = {
     TIMEOUT: 20000,
     MAX_RESULTS: 5,
     USER_AGENT: 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/120.0.0.0 Safari/537.36'
 };
 
-// ========================================================
-// لیست ۱۰ سایت برای جستجو
-// ========================================================
 const SEARCH_SITES = {
-    // سایت‌های علمی و آموزشی
     WIKIPEDIA: {
         name: 'ویکی‌پدیا',
         icon: '🌍',
@@ -33,7 +22,6 @@ const SEARCH_SITES = {
                 const url = `https://fa.wikipedia.org/w/api.php?action=query&list=search&srsearch=${encodeURIComponent(query)}&format=json&origin=*&srlimit=3`;
                 const res = await axios.get(url, { timeout: CONFIG.TIMEOUT });
                 if (!res.data.query?.search?.length) return [];
-                
                 const results = [];
                 for (let item of res.data.query.search) {
                     const detailUrl = `https://fa.wikipedia.org/w/api.php?action=query&prop=extracts&exintro=true&explaintext=true&titles=${encodeURIComponent(item.title)}&format=json&origin=*`;
@@ -55,7 +43,6 @@ const SEARCH_SITES = {
             } catch (e) { return []; }
         }
     },
-    
     PADRES: {
         name: 'پادرس',
         icon: '📘',
@@ -68,7 +55,6 @@ const SEARCH_SITES = {
                 });
                 const $ = cheerio.load(res.data);
                 const results = [];
-                
                 $('article, .post, .entry, .blog-item').each((i, el) => {
                     if (results.length >= CONFIG.MAX_RESULTS) return;
                     const title = $(el).find('h2, .entry-title, .post-title').text().trim();
@@ -84,10 +70,9 @@ const SEARCH_SITES = {
                         });
                     }
                 });
-                
                 if (results.length === 0) {
                     results.push({
-                        title: `🔍 جستجو در پادرس: "${query}"`,
+                        title: `جستجو در پادرس: "${query}"`,
                         content: 'برای مشاهده نتایج کامل روی لینک کلیک کنید',
                         link: url,
                         source: 'پادرس',
@@ -96,9 +81,9 @@ const SEARCH_SITES = {
                     });
                 }
                 return results;
-            } catch (e) { 
+            } catch (e) {
                 return [{
-                    title: '🔗 جستجو در پادرس',
+                    title: 'جستجو در پادرس',
                     content: 'برای جستجوی مستقیم در سایت پادرس کلیک کنید',
                     link: `https://padres.ir/?s=${encodeURIComponent(query)}`,
                     source: 'پادرس',
@@ -108,7 +93,6 @@ const SEARCH_SITES = {
             }
         }
     },
-    
     HAMYAR: {
         name: 'همیار',
         icon: '📗',
@@ -121,7 +105,6 @@ const SEARCH_SITES = {
                 });
                 const $ = cheerio.load(res.data);
                 const results = [];
-                
                 $('article, .post, .entry, .blog-item, .card').each((i, el) => {
                     if (results.length >= CONFIG.MAX_RESULTS) return;
                     const title = $(el).find('h2, .entry-title, .post-title, .card-title').text().trim();
@@ -137,10 +120,9 @@ const SEARCH_SITES = {
                         });
                     }
                 });
-                
                 if (results.length === 0) {
                     results.push({
-                        title: `🔍 جستجو در همیار: "${query}"`,
+                        title: `جستجو در همیار: "${query}"`,
                         content: 'برای مشاهده نتایج کامل روی لینک کلیک کنید',
                         link: url,
                         source: 'همیار',
@@ -151,7 +133,7 @@ const SEARCH_SITES = {
                 return results;
             } catch (e) {
                 return [{
-                    title: '🔗 جستجو در همیار',
+                    title: 'جستجو در همیار',
                     content: 'برای جستجوی مستقیم در سایت همیار کلیک کنید',
                     link: `https://hamyar.in/?s=${encodeURIComponent(query)}`,
                     source: 'همیار',
@@ -161,7 +143,6 @@ const SEARCH_SITES = {
             }
         }
     },
-    
     GAMA: {
         name: 'گاما',
         icon: '📙',
@@ -174,7 +155,6 @@ const SEARCH_SITES = {
                 });
                 const $ = cheerio.load(res.data);
                 const results = [];
-                
                 $('.content-item, .search-item, .result-item, .card').each((i, el) => {
                     if (results.length >= CONFIG.MAX_RESULTS) return;
                     const title = $(el).find('h2, h3, .title, .content-title').text().trim();
@@ -190,10 +170,9 @@ const SEARCH_SITES = {
                         });
                     }
                 });
-                
                 if (results.length === 0) {
                     results.push({
-                        title: `🔍 جستجو در گاما: "${query}"`,
+                        title: `جستجو در گاما: "${query}"`,
                         content: 'برای مشاهده نتایج کامل روی لینک کلیک کنید',
                         link: url,
                         source: 'گاما',
@@ -205,7 +184,6 @@ const SEARCH_SITES = {
             } catch (e) { return []; }
         }
     },
-    
     KONKUR: {
         name: 'کنکور',
         icon: '📕',
@@ -218,7 +196,6 @@ const SEARCH_SITES = {
                 });
                 const $ = cheerio.load(res.data);
                 const results = [];
-                
                 $('article, .post, .entry, .blog-item').each((i, el) => {
                     if (results.length >= CONFIG.MAX_RESULTS) return;
                     const title = $(el).find('h2, .entry-title, .post-title').text().trim();
@@ -234,10 +211,9 @@ const SEARCH_SITES = {
                         });
                     }
                 });
-                
                 if (results.length === 0) {
                     results.push({
-                        title: `🔍 جستجو در کنکور: "${query}"`,
+                        title: `جستجو در کنکور: "${query}"`,
                         content: 'برای مشاهده نتایج کامل روی لینک کلیک کنید',
                         link: url,
                         source: 'کنکور',
@@ -249,7 +225,6 @@ const SEARCH_SITES = {
             } catch (e) { return []; }
         }
     },
-    
     DUCKDUCKGO: {
         name: 'DuckDuckGo',
         icon: '🦆',
@@ -259,7 +234,6 @@ const SEARCH_SITES = {
                 const res = await axios.get(url, { timeout: CONFIG.TIMEOUT });
                 const data = res.data;
                 const results = [];
-                
                 if (data.AbstractText) {
                     results.push({
                         title: data.AbstractSource || 'DuckDuckGo',
@@ -269,7 +243,6 @@ const SEARCH_SITES = {
                         sourceIcon: '🦆'
                     });
                 }
-                
                 if (data.RelatedTopics && data.RelatedTopics.length > 0) {
                     data.RelatedTopics.slice(0, 2).forEach(item => {
                         if (item.Text) {
@@ -287,7 +260,6 @@ const SEARCH_SITES = {
             } catch (e) { return []; }
         }
     },
-    
     STACKOVERFLOW: {
         name: 'Stack Overflow',
         icon: '💻',
@@ -296,7 +268,6 @@ const SEARCH_SITES = {
                 const url = `https://api.stackexchange.com/2.3/search?order=desc&sort=relevance&intitle=${encodeURIComponent(query)}&site=stackoverflow`;
                 const res = await axios.get(url, { timeout: CONFIG.TIMEOUT });
                 const results = [];
-                
                 if (res.data.items && res.data.items.length > 0) {
                     res.data.items.slice(0, CONFIG.MAX_RESULTS).forEach(item => {
                         results.push({
@@ -308,10 +279,9 @@ const SEARCH_SITES = {
                         });
                     });
                 }
-                
                 if (results.length === 0) {
                     results.push({
-                        title: `🔍 جستجو در Stack Overflow: "${query}"`,
+                        title: `جستجو در Stack Overflow: "${query}"`,
                         content: 'برای مشاهده نتایج کامل روی لینک کلیک کنید',
                         link: `https://stackoverflow.com/search?q=${encodeURIComponent(query)}`,
                         source: 'Stack Overflow',
@@ -323,7 +293,6 @@ const SEARCH_SITES = {
             } catch (e) { return []; }
         }
     },
-    
     GITHUB: {
         name: 'GitHub',
         icon: '🐙',
@@ -335,11 +304,10 @@ const SEARCH_SITES = {
                     timeout: CONFIG.TIMEOUT
                 });
                 const results = [];
-                
                 if (res.data.items && res.data.items.length > 0) {
                     res.data.items.forEach(item => {
                         results.push({
-                            title: `${item.full_name}`,
+                            title: item.full_name,
                             content: `${item.description || 'بدون توضیحات'} | ⭐ ${item.stargazers_count} | 🍴 ${item.forks_count}`,
                             link: item.html_url,
                             source: 'GitHub',
@@ -347,10 +315,9 @@ const SEARCH_SITES = {
                         });
                     });
                 }
-                
                 if (results.length === 0) {
                     results.push({
-                        title: `🔍 جستجو در GitHub: "${query}"`,
+                        title: `جستجو در GitHub: "${query}"`,
                         content: 'برای مشاهده نتایج کامل روی لینک کلیک کنید',
                         link: `https://github.com/search?q=${encodeURIComponent(query)}`,
                         source: 'GitHub',
@@ -362,7 +329,6 @@ const SEARCH_SITES = {
             } catch (e) { return []; }
         }
     },
-    
     REDDIT: {
         name: 'Reddit',
         icon: '📱',
@@ -374,7 +340,6 @@ const SEARCH_SITES = {
                     timeout: CONFIG.TIMEOUT
                 });
                 const results = [];
-                
                 if (res.data.data?.children) {
                     res.data.data.children.forEach(item => {
                         const data = item.data;
@@ -389,10 +354,9 @@ const SEARCH_SITES = {
                         }
                     });
                 }
-                
                 if (results.length === 0) {
                     results.push({
-                        title: `🔍 جستجو در Reddit: "${query}"`,
+                        title: `جستجو در Reddit: "${query}"`,
                         content: 'برای مشاهده نتایج کامل روی لینک کلیک کنید',
                         link: `https://www.reddit.com/search/?q=${encodeURIComponent(query)}`,
                         source: 'Reddit',
@@ -404,45 +368,32 @@ const SEARCH_SITES = {
             } catch (e) { return []; }
         }
     },
-    
     MEDIUM: {
         name: 'Medium',
         icon: '📝',
         search: async (query) => {
-            try {
-                const url = `https://medium.com/search?q=${encodeURIComponent(query)}`;
-                // Medium API غیررسمی - فقط لینک جستجو
-                return [{
-                    title: `🔍 جستجو در Medium: "${query}"`,
-                    content: 'برای مشاهده مقالات مرتبط روی لینک کلیک کنید',
-                    link: url,
-                    source: 'Medium',
-                    sourceIcon: '🔗',
-                    isSearchLink: true
-                }];
-            } catch (e) { return []; }
+            return [{
+                title: `جستجو در Medium: "${query}"`,
+                content: 'برای مشاهده مقالات مرتبط روی لینک کلیک کنید',
+                link: `https://medium.com/search?q=${encodeURIComponent(query)}`,
+                source: 'Medium',
+                sourceIcon: '🔗',
+                isSearchLink: true
+            }];
         }
     }
 };
 
-// ========================================================
-// تابع جستجوی جامع در ۱۰ سایت
-// ========================================================
 async function searchAllSites(query) {
     const results = {};
     let total = 0;
-    
-    // جستجوی همزمان در همه سایت‌ها
     const searchPromises = [];
     const siteNames = [];
-    
     for (const [key, site] of Object.entries(SEARCH_SITES)) {
         searchPromises.push(site.search(query));
         siteNames.push(key);
     }
-    
     const searchResults = await Promise.allSettled(searchPromises);
-    
     searchResults.forEach((result, index) => {
         const key = siteNames[index];
         if (result.status === 'fulfilled' && result.value) {
@@ -452,7 +403,6 @@ async function searchAllSites(query) {
             results[key] = [];
         }
     });
-    
     return {
         query: query,
         total: total,
@@ -460,12 +410,8 @@ async function searchAllSites(query) {
     };
 }
 
-// ========================================================
-// API Endpoint اصلی - جستجو در ۱۰ سایت
-// ========================================================
 app.post('/api/search', async (req, res) => {
     const { query, limit = 5, sources = 'all' } = req.body;
-    
     if (!query || query.trim().length < 2) {
         return res.status(400).json({
             success: false,
@@ -473,19 +419,14 @@ app.post('/api/search', async (req, res) => {
             results: null
         });
     }
-    
     try {
         let results;
-        
         if (sources === 'all') {
-            // جستجو در همه سایت‌ها
             results = await searchAllSites(query.trim());
         } else {
-            // جستجو در سایت‌های مشخص
             const sourceList = sources.split(',');
             const filteredResults = {};
             let total = 0;
-            
             for (const src of sourceList) {
                 if (SEARCH_SITES[src]) {
                     const result = await SEARCH_SITES[src].search(query.trim());
@@ -493,14 +434,12 @@ app.post('/api/search', async (req, res) => {
                     total += result.length;
                 }
             }
-            
             results = {
                 query: query,
                 total: total,
                 results: filteredResults
             };
         }
-        
         res.json({
             success: true,
             query: query,
@@ -509,7 +448,6 @@ app.post('/api/search', async (req, res) => {
             sites: Object.keys(results.results),
             message: `✅ ${results.total} نتیجه از ${Object.keys(results.results).length} سایت یافت شد`
         });
-        
     } catch (error) {
         res.status(500).json({
             success: false,
@@ -519,16 +457,12 @@ app.post('/api/search', async (req, res) => {
     }
 });
 
-// ========================================================
-// API برای دریافت لیست سایت‌ها
-// ========================================================
 app.get('/api/sites', (req, res) => {
     const sites = Object.entries(SEARCH_SITES).map(([key, value]) => ({
         id: key,
         name: value.name,
         icon: value.icon
     }));
-    
     res.json({
         success: true,
         sites: sites,
@@ -536,26 +470,20 @@ app.get('/api/sites', (req, res) => {
     });
 });
 
-// ========================================================
-// API برای جستجو در یک سایت خاص
-// ========================================================
 app.post('/api/search/site', async (req, res) => {
     const { query, site } = req.body;
-    
     if (!query || !site) {
         return res.status(400).json({
             success: false,
             error: 'لطفاً متن جستجو و نام سایت را وارد کنید'
         });
     }
-    
     if (!SEARCH_SITES[site]) {
         return res.status(400).json({
             success: false,
             error: 'سایت نامعتبر است. لیست سایت‌ها را از /api/sites دریافت کنید'
         });
     }
-    
     try {
         const results = await SEARCH_SITES[site].search(query);
         res.json({
@@ -574,9 +502,6 @@ app.post('/api/search/site', async (req, res) => {
     }
 });
 
-// ========================================================
-// سلامت سرور
-// ========================================================
 app.get('/health', (req, res) => {
     res.json({
         status: 'online',
@@ -588,14 +513,11 @@ app.get('/health', (req, res) => {
     });
 });
 
-// ========================================================
-// مسیر اصلی
-// ========================================================
 app.get('/', (req, res) => {
     res.json({
         name: 'DeepLex Advanced Search Server',
         version: '3.0.0',
-        description: 'سرور جستجوی پیشرفته در ۱۰ سایت مختلف',
+        description: 'سرور جستجوی پیشرفته در 10 سایت مختلف',
         sites: Object.keys(SEARCH_SITES).length,
         endpoints: {
             health: '/health',
@@ -611,9 +533,6 @@ app.get('/', (req, res) => {
     });
 });
 
-// ========================================================
-// راه‌اندازی سرور
-// ========================================================
 const PORT = process.env.PORT || 3000;
 app.listen(PORT, () => {
     console.log(`🚀 DeepLex Search Server running on port ${PORT}`);
@@ -624,9 +543,6 @@ app.listen(PORT, () => {
     console.log(`🔗 Health check: http://localhost:${PORT}/health`);
 });
 
-// ========================================================
-// هندل کردن خطاهای unhandled
-// ========================================================
 process.on('unhandledRejection', (err) => {
     console.error('❌ Unhandled Rejection:', err);
 });
